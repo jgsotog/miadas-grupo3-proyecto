@@ -34,16 +34,16 @@
 
 ## 🧭 Estructura del notebook
 
-El notebook `Grupo3_Proyecto_Final_EH2025.ipynb` sigue la secuencia metodológica del módulo:
+El notebook `Grupo3 Proyecto Final EH2025.ipynb` sigue la secuencia metodológica del módulo:
 
-1. **Paso 0 · Carga y recopilación.** Fuente, forma de obtención y justificación de las cuatro tablas.
+1. **Paso 0 · Carga e integración cruda.** Fuente, forma de obtención, justificación de las cuatro tablas e integración a nivel de hogar, conservando los faltantes reales.
 2. **S1 · Tipos de datos y escalas de medición.** Escalas de Stevens (1946), tipificación de variables y fechas en `datetime64`.
-3. **S2 · Recopilación y diseño muestral.** Tamaño muestral con la fórmula de Cochran (1977), muestreo estratificado y factor de expansión.
-4. **S3 · Fuentes, extracción e integración.** Agregación de persona y producto a hogar y unión relacional por `folio`.
-5. **Limpieza documentada.** Las cinco etapas de la Sesión 7: perfilar, diagnosticar, corregir, validar y documentar.
-6. **EDA.** Descriptiva, visualización por tipo de variable, correlación de Pearson y Spearman, y normalización.
-7. **Calidad.** Cierre CRISP-DM y reporte ISO/IEC 25012.
-8. **Conclusiones.** Respuesta a la pregunta de negocio, recomendaciones y limitaciones.
+3. **S2 · Tamaño de muestra y muestreo.** Cálculo de Cochran (1977), comparación de diseños muestrales y papel del factor de expansión.
+4. **S3 · Limpieza y auditoría.** Las cinco etapas de la Sesión 7: perfilar, diagnosticar, corregir, validar y documentar.
+5. **S4 · EDA y pregunta de negocio.** Estadística descriptiva, visualizaciones, correlaciones de Pearson y Spearman, Ley de Engel, déficit y cobertura presupuestaria.
+6. **S5 · Normalización y codificación.** Escalado robusto, transformaciones logarítmicas y codificación de variables categóricas.
+7. **Cierre · Calidad y CRISP-DM.** Informe de recolección y evaluación de calidad de datos según ISO/IEC 25012.
+8. **Conclusiones.** Respuesta a la pregunta de negocio, ranking de vulnerabilidad, recomendaciones y limitaciones.
 
 ---
 
@@ -53,16 +53,16 @@ El notebook `Grupo3_Proyecto_Final_EH2025.ipynb` sigue la secuencia metodológic
 |---|---|---|
 | Códigos nominales guardados como números | 12 726 | Convertir a `category` con las etiquetas del diccionario del INE |
 | Fecha de nacimiento en tres columnas | 12 726 | Unir en una sola fecha y validar las 39 485 fechas |
-| Ingreso laboral del jefe vacío | 2 309 | Bandera `tiene_ylab_jefe` e imputación de 0 Bs, porque son jefes que no trabajan |
-| Hogares sin ningún perceptor de ingreso laboral | 1 200 | Bandera `tiene_ylab_hogar` e imputación de 0 Bs |
-| Autoconsumo vacío | 9 093 | Bandera `tiene_autoconsumo` e imputación de 0 Bs |
-| Compra de alimentos vacía | 102 | Bandera `tiene_compra_alim` e imputación de 0 Bs |
-| Monto de alquiler vacío | 10 892 | Bandera `paga_alquiler`, se conserva el vacío porque son viviendas propias |
+| Ingreso laboral del jefe vacío | 2 309 | Se conserva la bandera `tiene_ylab_jefe` y se imputa 0 Bs bajo el supuesto documentado; el 1,5 % de los jefes ocupados también presenta faltantes, por lo que no todos se explican por inactividad |
+| Hogares sin ningún perceptor de ingreso laboral | 1 200 | Se conserva la bandera `tiene_ylab_hogar` y se imputa 0 Bs bajo el supuesto de que no hubo ingreso laboral reportado |
+| Autoconsumo vacío | 9 093 | Se conserva la bandera `tiene_autoconsumo` y se imputa 0 Bs bajo el supuesto de ausencia de autoconsumo reportado |
+| Compra de alimentos vacía | 102 | Se conserva la bandera `tiene_compra_alim` y se imputa 0 Bs bajo el supuesto de ausencia de compra reportada |
+| Monto de alquiler vacío | 10 892 | Se conserva el nulo y la bandera `paga_alquiler`; no se asume que todos los faltantes correspondan a viviendas propias |
 | Reglas de consistencia entre tablas | 8 | 11 de 12 reglas sin fallas. Se conservan y documentan 8 hogares con ingreso laboral mayor que `yhog` |
 | Atípicos de ingreso con la regla de Tukey | 610 | Se conservan y se marcan con `es_atipico_ingreso` |
 | Atípicos de gasto con la regla de Tukey | 613 | Se conservan y se marcan con `es_atipico_gasto` |
 
-Toda la limpieza corre en una sola función `limpiar()` encadenada con `pipe`, validada con `assert` y registrada en `registro_decisiones.csv`.
+Las transformaciones corren en una sola función `limpiar()` encadenada con `pipe`, validada con `assert` y documentada en `registro_decisiones.csv`. Las imputaciones a cero son supuestos analíticos, no prueban que cada faltante equivalga a cero; las banderas permiten identificarlos y evaluar sensibilidad.
 
 ---
 
@@ -82,16 +82,14 @@ Las cifras describen la muestra y no están ponderadas con el factor de expansi�
 
 | Característica | Valor | Valoración |
 |---|---|---|
-| Exactitud | 100 % | Alta |
-| Completitud | 91,57 % en la tabla cruda, 100 % tras la limpieza | Media |
-| Consistencia | 99,94 % | Alta |
-| Credibilidad | 100 % | Alta |
-| Actualidad | 12 meses de antigüedad | Alta |
-| Trazabilidad | 100 % | Alta |
-| Comprensibilidad | 100 % | Alta |
-| Confidencialidad | 100 % | Alta |
+| Exactitud | Fechas y edades comparables verificadas en 39 485 personas; no se verificó la verdad de los valores declarados | Plausibilidad favorable; exactitud real no verificada |
+| Completitud | 91,57 % de las celdas de la tabla cruda; ocho variables analíticas completas tras el tratamiento | Condicionada por faltantes e imputaciones |
+| Consistencia | 0 folios duplicados; 11 de 12 reglas sin casos; 8 de 11 526 hogares con ambos ingresos observados superan `yhog` por más de Bs 0,01 | Favorable en las reglas evaluadas, con excepciones |
+| Credibilidad | Microdatos y diccionario proceden del catálogo ANDA del INE | Fuente institucional documentada; no sustituye una validación independiente |
+| Actualidad | Encuesta de 2025 y análisis documentado en 2026 | Adecuada para describir 2025; verificar nuevas publicaciones para usos actuales |
+| Trazabilidad | 10 decisiones documentadas en el notebook y en `registro_decisiones.csv` | Documentada para las decisiones registradas |
 
-El detalle de cada indicador está en el notebook y en `reporte_calidad_iso25012.csv`.
+El reporte no certifica la calidad de la infraestructura ni la confidencialidad, y la completitud posterior al tratamiento no equivale a completitud observada. El detalle, los denominadores y las limitaciones están en el notebook y en `reporte_calidad_iso25012.csv`.
 
 ---
 
@@ -145,7 +143,7 @@ pip install -r requirements.txt
 1. Abre la carpeta `miadas-grupo3-proyecto` en VS Code.
 2. Presiona `Ctrl + Shift + P`, elige `Python: Select Interpreter` y selecciona el entorno `.venv`.
 3. Copia los cuatro CSV de la EH2025 en la misma carpeta del notebook.
-4. Abre `Grupo3_Proyecto_Final_EH2025.ipynb`, elige el kernel `.venv` en **Select Kernel** y presiona **Run All**.
+4. Abre `Grupo3 Proyecto Final EH2025.ipynb`, elige el kernel `.venv` en **Select Kernel** y presiona **Run All**.
 5. Si solo tienes los `.sav` del INE, conviértelos antes con:
    ```powershell
    python convertir_sav.py
@@ -157,7 +155,7 @@ pip install -r requirements.txt
 
 ### Abrir el notebook
 1. Entra a [Google Colab](https://colab.research.google.com/).
-2. En la pestaña **GitHub** pega el enlace de este repositorio y elige `Grupo3_Proyecto_Final_EH2025.ipynb`. También puedes usar la pestaña **Upload** y subir el archivo.
+2. En la pestaña **GitHub** pega el enlace de este repositorio y elige `Grupo3 Proyecto Final EH2025.ipynb`. También puedes usar la pestaña **Upload** y subir el archivo.
 
 ### Cargar los datos
 Los `.csv` y `.sav` no están en el repositorio por su tamaño, así que hay que subirlos a Colab.
@@ -191,7 +189,7 @@ En Colab `pandas`, `numpy`, `matplotlib`, `seaborn` y `scikit-learn` ya vienen i
 ## 📁 Archivos del proyecto
 
 ### Incluidos en el repositorio
-* `Grupo3_Proyecto_Final_EH2025.ipynb`: notebook final ejecutado con limpieza, EDA, calidad y conclusiones.
+* `Grupo3 Proyecto Final EH2025.ipynb`: notebook final ejecutado con limpieza, EDA, calidad y conclusiones.
 * `Grupo3 Informe Recoleccion Inicial.docx`: informe de recolección inicial de datos.
 * `convertir_sav.py`: conversión de microdatos `.sav` a `.csv`.
 * `requirements.txt`: dependencias del proyecto.
@@ -207,7 +205,7 @@ En Colab `pandas`, `numpy`, `matplotlib`, `seaborn` y `scikit-learn` ya vienen i
 
 ## 🤖 Declaración de uso de IA generativa
 
-El grupo usó **Claude**, un asistente de IA de Anthropic, para revisar el notebook contra la rúbrica, proponer la verificación de inconsistencias y los indicadores del reporte de calidad, redactar borradores de interpretaciones y conclusiones, y revisar las referencias en APA 7. El grupo ejecutó, revisó y validó todo el contenido antes de la entrega.
+El grupo utilizó **Claude** para revisar el notebook contra la rúbrica, proponer verificaciones e indicadores de calidad y apoyar con borradores; **Microsoft Copilot** para revisar la coherencia del cuaderno y el reporte de calidad; y **Julius AI** para apoyar la elaboración de la presentación. El equipo tomó las decisiones sobre el tratamiento de datos y revisó y validó los resultados antes de la entrega.
 
 ---
 
