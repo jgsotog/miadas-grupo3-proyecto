@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grupo 3 · Proyecto EH2025</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="workspace">
+      <header class="topbar">
+        <div class="institution">
+          <img src="{{ url_for('static', filename='logo-pgi-blanco.png') }}" alt="">
+          <span>POSGRADO EN INFORMÁTICA <strong>UMSA · PROYECTO INTEGRADOR EH2025</strong></span>
+        </div>
+        <div class="top-actions">
+          <!-- <button id="notes-toggle" aria-pressed="false">Notas</button> -->
+          <button id="fullscreen-toggle">Pantalla completa</button>
+          <button id="print-button">Imprimir / PDF</button>
+        </div>
+      </header>
+
+      <div class="slide-frame">
+        <section class="slide hero active" id="slide-1" data-title="El desafío" aria-label="Diapositiva 1 de 8">
+          <div class="hero-content">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> PROYECTO INTEGRADOR · GRUPO 3</p>
+            <h1>Los datos detrás<br>de la <em>vida cotidiana.</em></h1>
+            <p class="hero-subtitle">Ingreso laboral y gastos de los hogares en Bolivia.</p>
+            <div class="question"><span>LA PREGUNTA</span><p>¿Cómo se relaciona la brecha urbano-rural con la estructura del gasto y el déficit laboral?</p></div>
+            <div class="hero-tags"><span>INE · EH2025</span><span>UMSA · MIADAS</span><span>4 INTEGRANTES</span></div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <img src="{{ url_for('static', filename='logo-pgi-morado.jpg') }}" alt="">
+            <p>DE LA FUENTE A LA DECISIÓN<br><strong>Recolectar · Preparar · Analizar</strong></p>
+          </div>
+          </div>
+          <div class="slide-footer"><span>María Huampo · Limbert Nelson Escobar Mamani · Cristian Kelvin Espinoza Ortega · Jaime Gabriel Soto Gonzales</span><span>01 / 08</span></div>
+          <aside class="notes" hidden>Nuestro caso es la relación entre el ingreso laboral y el gasto de los hogares urbanos y rurales de Bolivia. Organizamos el trabajo en GitHub y utilizamos Git desde VS Code para registrar e integrar los cambios. La exposición sigue las etapas del proyecto y las sesiones del módulo.</aside>
+        </section>
+
+        <section class="slide" id="slide-2" data-title="Los datos" aria-label="Diapositiva 2 de 8" hidden>
+          <div class="slide-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> SESIÓN 3 · FUENTES E INTEGRACIÓN</p><h2>De cuatro fuentes<br>a <em>una tabla de hogares.</em></h2></div><div class="step-number">02</div></div>
+          <div class="two-col data-layout">
+            <div>
+              <p class="lead">Descarga directa de microdatos oficiales del INE, conversión de SPSS a CSV y unión por la clave <code>folio</code>.</p>
+              <div class="flow-list">
+                <div><b>01</b><span>Catálogo ANDA del INE<br><small>Microdatos y diccionario oficial</small></span></div>
+                <div><b>02</b><span>SPSS <i>→</i> CSV<br><small>Python · pyreadstat · convertir_sav.py</small></span></div>
+                <div><b>03</b><span>Agregación e integración<br><small>Faltantes conservados con min_count=1</small></span></div>
+              </div>
+              <div class="button-row"><button class="code-button" data-fragment="integracion">⌘ Ver fragmento del notebook</button></div>
+              <pre class="code-output" data-code-output="integracion" hidden></pre>
+            </div>
+            <div class="panel source-panel"><div class="panel-label">FUENTES · EH2025</div>
+              <div class="source-row"><span>Vivienda</span><strong>12 726</strong><small>hogares</small></div>
+              <div class="source-row"><span>Persona</span><strong>39 485</strong><small>personas</small></div>
+              <div class="source-row"><span>Gastos alimentarios</span><strong>954 450</strong><small>hogar × producto</small></div>
+              <div class="source-row"><span>Gastos no alimentarios</span><strong>12 726</strong><small>hogares</small></div>
+              <div class="source-result"><span>RESULTADO · NIVEL HOGAR</span><strong>12 726 <small>× 22 columnas</small></strong></div>
+            </div>
+          </div>
+          <div class="slide-footer"><span>INE · EH2025 | Descarga directa, sin API ni web scraping</span><span>02 / 08</span></div>
+          <aside class="notes" hidden>Ubicamos los microdatos y el diccionario del INE, descargamos los archivos SPSS y los convertimos a CSV. Persona y gastos alimentarios tenían varias filas por hogar, por lo que los agregamos antes de unirlos con vivienda y gastos no alimentarios. La tabla cruda conserva los faltantes.</aside>
+        </section>
+
+        <section class="slide" id="slide-3" data-title="Variables y muestra" aria-label="Diapositiva 3 de 8" hidden>
+          <div class="slide-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> SESIONES 1 Y 2 · FUNDAMENTOS</p><h2>Entender antes<br>de <em>calcular.</em></h2><p class="lead">La escala define qué operaciones tienen sentido; el diseño muestral define qué podemos inferir.</p></div><div class="step-number">03</div></div>
+          <div class="three-cards">
+            <article class="feature-card"><span class="card-index">01 / TIPOS</span><h3>Clasificamos</h3><p>Folio, área y departamento son identificadores o categorías. Ingreso y gasto son variables de razón.</p><div class="card-token">NOMINAL · RAZÓN</div></article>
+            <article class="feature-card"><span class="card-index">02 / FECHAS</span><h3>Construimos</h3><p>Unimos día, mes y año de nacimiento en una fecha <code>datetime64</code> para operaciones temporales.</p><div class="card-token">DÍA + MES + AÑO</div></article>
+            <article class="feature-card accent-card"><span class="card-index">03 / MUESTREO</span><h3>Simulamos</h3><p>Cochran con corrección finita y comparación con una muestra aleatoria simple.</p><div class="card-token">N = 12 726 · 95 %</div></article>
+          </div>
+          <div class="interaction">
+            <div class="button-row"><button class="code-button" data-fragment="muestreo">⌘ Ver fragmento</button><label for="margin">Margen</label><select id="margin"><option value="5">5 %</option><option value="3">3 %</option><option value="2">2 %</option></select><button class="run-button" data-demo="muestreo">▶ Ejecutar Python</button></div>
+            <pre class="code-output" data-code-output="muestreo" hidden></pre><div class="demo-output" data-demo-output="muestreo" aria-live="polite"></div>
+          </div>
+          <div class="slide-footer"><span>Cochran es un ejercicio didáctico; no representa el diseño oficial del INE.</span><span>03 / 08</span></div>
+          <aside class="notes" hidden>Aplicamos escalas de medición para distinguir códigos, fechas y montos. Después usamos Cochran como ejercicio sobre 12 726 hogares y revisamos la distribución territorial y el factor de expansión. Las estadísticas posteriores describen la muestra y no están ponderadas.</aside>
+        </section>
+
+        <section class="slide" id="slide-4" data-title="Limpieza" aria-label="Diapositiva 4 de 8" hidden>
+          <div class="slide-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> SESIÓN 7 · CALIDAD Y PREPROCESAMIENTO</p><h2>Limpiar también es<br><em>tomar decisiones.</em></h2><p class="lead">Adaptamos la secuencia del ejemplo de Olist a los hogares de la EH2025.</p></div><div class="step-number">04</div></div>
+          <div class="pipeline">
+            <div><b>01</b><strong>Perfilar</strong><small>Tipos y faltantes</small></div><div><b>02</b><strong>Diagnosticar</strong><small>Duplicados y atípicos</small></div><div><b>03</b><strong>Corregir</strong><small>Función limpiar()</small></div><div><b>04</b><strong>Validar</strong><small>Reglas y assert</small></div><div><b>05</b><strong>Documentar</strong><small>Registro de decisiones</small></div>
+          </div>
+          <div class="callout"><span>DECISIÓN IMPORTANTE</span><p>Los ceros imputados son supuestos. Conservamos banderas de presencia; el alquiler faltante permanece nulo y los atípicos no se eliminan automáticamente.</p></div>
+          <div class="interaction">
+            <div class="button-row"><button class="code-button" data-fragment="limpieza">⌘ Ver fragmento</button><button class="run-button" data-demo="faltantes">▶ Ejecutar Python · faltantes</button></div>
+            <pre class="code-output" data-code-output="limpieza" hidden></pre><div class="demo-output" data-demo-output="faltantes" aria-live="polite"></div>
+          </div>
+          <div class="slide-footer"><span>Referencia: Sesion07_Demo_limpieza_Olist.ipynb</span><span>04 / 08</span></div>
+          <aside class="notes" hidden>Tomamos la secuencia de limpieza de la demostración de Olist. Diagnosticamos faltantes, duplicados y atípicos; centralizamos el tratamiento en una función, verificamos reglas y registramos decisiones. Para algunos faltantes usamos cero como supuesto y conservamos indicadores para revisarlo.</aside>
+        </section>
+
+        <section class="slide" id="slide-5" data-title="Análisis exploratorio" aria-label="Diapositiva 5 de 8" hidden>
+          <div class="slide-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> SESIÓN 8 · ANÁLISIS EXPLORATORIO</p><h2>Preguntar, visualizar<br>y <em>contrastar.</em></h2><p class="lead">Primero el tipo de variable; después el resumen, el gráfico y la interpretación.</p></div><div class="step-number">05</div></div>
+          <div class="two-col eda-layout">
+            <div>
+              <div class="analysis-steps"><div><b>01</b> Frecuencias territoriales</div><div><b>02</b> Histogramas y cajas</div><div><b>03</b> Comparación urbano-rural</div><div><b>04</b> Pearson y Spearman</div><div><b>05</b> Hallazgos con evidencia</div></div>
+              <div class="button-row"><button class="code-button" data-fragment="eda">⌘ Ver fragmento</button><button class="run-button" data-demo="ingresos">▶ Ejecutar Python · medianas</button></div>
+              <pre class="code-output" data-code-output="eda" hidden></pre>
+            </div>
+            <div class="panel insight-panel"><div class="panel-label">EJEMPLO · MEDIANA DEL INGRESO</div>
+              <div class="metric-row"><span>URBANA</span><strong>Bs 4 325,77</strong></div>
+              <div class="metric-row"><span>RURAL</span><strong>Bs 1 948,50</strong></div>
+              <p>La mediana ayuda a describir una distribución asimétrica con valores extremos.</p>
+              <small>Muestra sin ponderar · Bs/mes</small>
+              <div class="demo-output" data-demo-output="ingresos" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="slide-footer"><span>Referencia: Sesion08_Demo_EDA_Olist.ipynb · Asociación no implica causalidad.</span><span>05 / 08</span></div>
+          <aside class="notes" hidden>Seguimos el ejemplo de EDA: identificamos el tipo de variable, escogimos el resumen y el gráfico, comparamos distribuciones y calculamos correlaciones. Como evidencia, la mediana de ingreso es mayor en el área urbana; la diferencia no prueba causalidad.</aside>
+        </section>
+
+        <section class="slide" id="slide-6" data-title="Transformaciones" aria-label="Diapositiva 6 de 8" hidden>
+          <div class="slide-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> SESIÓN 9 · NORMALIZACIÓN Y CODIFICACIÓN</p><h2>Preparar los datos<br>para <em>otros análisis.</em></h2><p class="lead">Comparamos técnicas y conservamos los valores originales para mantener la interpretación.</p></div><div class="step-number">06</div></div>
+          <div class="transform-grid">
+            <div><span>01</span><h3>RobustScaler</h3><p>Mediana y rango intercuartílico para variables con valores extremos.</p></div>
+            <div><span>02</span><h3>log1p</h3><p>Comprime valores grandes y admite ceros en ingreso y gasto.</p></div>
+            <div><span>03</span><h3>Ordinal</h3><p>Terciles de ingreso: bajo, medio y alto.</p></div>
+            <div><span>04</span><h3>One-hot</h3><p>Departamento y área sin imponer orden a categorías.</p></div>
+          </div>
+          <div class="interaction"><div class="button-row"><button class="code-button" data-fragment="normalizacion">⌘ Ver fragmento</button><button class="run-button" data-demo="normalizacion">▶ Ejecutar Python · log1p</button></div>
+            <pre class="code-output" data-code-output="normalizacion" hidden></pre><div class="demo-output" data-demo-output="normalizacion" aria-live="polite"></div>
+          </div>
+          <div class="slide-footer"><span>Referencia: Sesion09_Demo_normalizacion.ipynb</span><span>06 / 08</span></div>
+          <aside class="notes" hidden>Comparamos técnicas y seleccionamos escalado robusto y logaritmo para preparar variables con colas largas. Codificamos los terciles de ingreso con orden y las categorías territoriales con one-hot, manteniendo las variables originales.</aside>
+        </section>
+
+        <section class="slide" id="slide-7" data-title="Calidad de datos" aria-label="Diapositiva 7 de 8" hidden>
+          <div class="slide-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> SESIÓN 10 · ISO/IEC 25012</p><h2>Calidad es<br><em>aptitud para el uso.</em></h2><p class="lead">Evidencia, valoración y acción: cinco características inherentes.</p></div><div class="step-number">07</div></div>
+          <div class="quality-grid">
+            <div><span>01</span><h3>Exactitud</h3><p>39 485 fechas convertibles; plausibilidad no prueba verdad.</p></div>
+            <div><span>02</span><h3>Completitud</h3><p>91,57 % de las celdas crudas tiene valor; revisar imputaciones.</p></div>
+            <div><span>03</span><h3>Consistencia</h3><p>0 folios duplicados; 8 de 11 526 ingresos comparables por investigar.</p></div>
+            <div><span>04</span><h3>Credibilidad</h3><p>Fuente y diccionario oficiales del INE, sin garantía de ausencia de errores.</p></div>
+            <div><span>05</span><h3>Actualidad</h3><p>Encuesta 2025, análisis documentado en 2026; verificar vigencia.</p></div>
+          </div>
+          <div class="interaction"><div class="button-row"><button class="code-button" data-fragment="calidad">⌘ Ver fragmento del reporte</button><span class="inline-note">Trazabilidad: función de limpieza y registro de decisiones.</span></div><pre class="code-output" data-code-output="calidad" hidden></pre></div>
+          <div class="slide-footer"><span>Reporte de calidad · No se asigna un porcentaje global de calidad.</span><span>07 / 08</span></div>
+          <aside class="notes" hidden>Para el reporte seguimos la Sesión 10: formulamos reglas, medimos su cumplimiento y documentamos qué hacer con los problemas. Una fecha válida o una fuente oficial no prueban cada respuesta. La principal cautela es la interpretación de faltantes y las ocho excepciones de ingreso necesitan investigación.</aside>
+        </section>
+
+        <section class="slide closing" id="slide-8" data-title="Conclusiones y recomendaciones" aria-label="Diapositiva 8 de 8" hidden>
+          <div class="slide-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> CIERRE · APRENDIZAJES Y PRÓXIMOS PASOS</p><h2>Conclusiones, recomendaciones<br><em>y limitaciones.</em></h2><p class="lead">Un análisis descriptivo útil, con decisiones y precauciones documentadas.</p></div><div class="step-number">08</div></div>
+          <div class="closing-grid">
+            <div class="closing-item"><span>01 / HALLAZGOS</span><h3>Conclusiones</h3><ul><li>La mediana del ingreso laboral urbano supera a la rural en la muestra.</li><li>La integración y limpieza permiten analizar hogares con decisiones trazables.</li></ul></div>
+            <div class="closing-item"><span>02 / ACCIONES</span><h3>Recomendaciones</h3><ul><li>Comparar alternativas de imputación e investigar las ocho excepciones de ingreso.</li><li>Aplicar factores de expansión y diseño muestral antes de generalizar.</li></ul></div>
+            <div class="closing-item"><span>03 / ALCANCE</span><h3>Limitaciones</h3><ul><li>Datos sin ponderar, valores imputados y respuestas autodeclaradas.</li><li>El corte transversal no prueba causalidad; el déficit laboral no es una medida de pobreza.</li></ul></div>
+          </div>
+          <div class="closing-bottom"><div><span>TRABAJO COLABORATIVO</span><p>VS Code + Git + GitHub: ramas, integración e historial.</p></div><a href="https://github.com/jgsotog/miadas-grupo3-proyecto" target="_blank" rel="noopener noreferrer">↗ github.com/jgsotog/miadas-grupo3-proyecto</a></div>
+          <div class="slide-footer"><span>Docente: M.Sc. Marcelo Pinto Macedo · Fuente: INE, EH2025</span><span>08 / 08</span></div>
+          <aside class="notes" hidden>La comparación describe la muestra sin ponderar: la mediana del ingreso laboral es Bs 4 325,77 en el área urbana y Bs 1 948,50 en la rural. Integramos y limpiamos los datos documentando las decisiones y coordinamos cambios con Git desde VS Code y GitHub. Recomendamos contrastar los ceros imputados, investigar las ocho excepciones y aplicar el diseño muestral antes de generalizar. Las respuestas son autodeclaradas y el corte transversal no permite establecer causalidad; el déficit basado en ingreso laboral no equivale a pobreza.</aside>
+        </section>
+      </div>
+
+      <footer class="controls">
+        <div><span id="current-number">01</span><span class="control-muted"> / 08</span> <span class="control-divider"></span><span id="current-title">El desafío</span></div>
+        <div class="control-hint">← → para navegar</div>
+        <div class="arrows"><button id="previous" aria-label="Diapositiva anterior">←</button><button id="next" aria-label="Diapositiva siguiente">→</button></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
